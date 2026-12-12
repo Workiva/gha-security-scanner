@@ -7,6 +7,13 @@ inputs:
     description: 'Static code analysis tool to use. Options: semgrep'
     required: false
     default: semgrep
+  category:
+    description: >
+      Code scanning category for the SARIF upload, so that scheduled and pull
+      request scans of the same scanner are compared as one configuration.
+      Defaults to 'gha-security-scanner/<scanner>' when empty.
+    required: false
+    default: ''
 
   # --- DefectDojo configuration (all optional) ---
   dd-url:
@@ -68,6 +75,7 @@ runs:
       uses: github/codeql-action/upload-sarif@v4.39.5
       with:
         sarif_file: semgrep.sarif
+        category: ${{ inputs.category || format('gha-security-scanner/{0}', inputs.scanner) }}
     - name: 'Dismiss suppressed finding alerts'
       uses: advanced-security/dismiss-alerts@v2.0.3
       with:

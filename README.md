@@ -60,15 +60,24 @@ Calling workflows should populate them from the `secrets` context (e.g. the
 `DEFECTDOJO_URL`, `DEFECTDOJO_API_KEY` and `DEFECTDOJO_ORG_NAME` organization
 secrets).
 
-| Input                   | Required | Default          | Description                                                                                                          |
-| ----------------------- | -------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `scanner`               | No       | `semgrep`        | Static code analysis tool to use. Options: `semgrep`.                                                                |
-| `dd-url`                | No       | `''`             | DefectDojo instance base URL. When empty, the DefectDojo upload is skipped entirely.                                 |
-| `dd-api-key`            | No       | `''`             | DefectDojo API key / token for authentication.                                                                       |
-| `dd-org-name`           | No       | `<repo owner>`   | Target organization (product type) in DefectDojo. Required for automatic asset creation.                             |
-| `dd-engagement-name`    | No       | `GitHub Actions` | Engagement name in DefectDojo (e.g. `Semgrep CI`). All scans from this action are grouped under the same engagement. |
-| `dd-close-old-findings` | No       | `true`           | Mark findings inactive when absent from the latest scan. Set to `false` to preserve all historical findings.         |
-| `dd-on-error`           | No       | `warn`           | `warn` — log a warning on failure, continue. `fail` — mark the action as failed.                                     |
+| Input                   | Required | Default                          | Description                                                                                                                                     |
+| ----------------------- | -------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scanner`               | No       | `semgrep`                        | Static code analysis tool to use. Options: `semgrep`.                                                                                           |
+| `category`              | No       | `gha-security-scanner/<scanner>` | Code scanning category for the SARIF upload, so that scheduled and pull request scans of the same scanner are compared as one configuration.    |
+| `dd-url`                | No       | `''`                             | DefectDojo instance base URL. When empty, the DefectDojo upload is skipped entirely.                                                            |
+| `dd-api-key`            | No       | `''`                             | DefectDojo API key / token for authentication.                                                                                                  |
+| `dd-org-name`           | No       | `<repo owner>`                   | Target organization (product type) in DefectDojo. Required for automatic asset creation.                                                        |
+| `dd-engagement-name`    | No       | `GitHub Actions`                 | Engagement name in DefectDojo (e.g. `Semgrep CI`). All scans from this action are grouped under the same engagement.                            |
+| `dd-close-old-findings` | No       | `true`                           | Mark findings inactive when absent from the latest scan. Set to `false` to preserve all historical findings.                                    |
+| `dd-on-error`           | No       | `warn`                           | `warn` — log a warning on failure, continue. `fail` — mark the action as failed.                                                                |
+
+Scheduled and pull request scans now upload under one code scanning category
+(`gha-security-scanner/<scanner>` by default) so GitHub can compare them as a
+single configuration and show the alerts a PR introduces. After this ships, the
+old per-workflow configurations (for example `gha-security-scanner.yaml:semgrep`)
+remain on default branches as stale configurations until a repository admin or
+security manager deletes them from the repository's Code Scanning Tool status
+page or via the code scanning analyses API. That cleanup is a human admin step.
 
 The DefectDojo asset (product) name is always the GitHub repository name (e.g.
 `xyz` for `Workiva/xyz`); it cannot be overridden.

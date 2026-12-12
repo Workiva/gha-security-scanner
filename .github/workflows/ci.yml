@@ -87,6 +87,8 @@ jobs:
       - name: Test Local Action
         id: test-action
         uses: ./
+        with:
+          category: gha-security-scanner-ci-test
 
       - name: Confirm fixture triggers detect-non-literal-regexp without exclude
         run: |
