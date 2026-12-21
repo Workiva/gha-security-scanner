@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Workiva/gha-security-scanner@gha-security-scanner
+      - uses: Workiva/gha-security-scanner@splunk-events-poc
         with:
           dd-url: ${{ secrets.DEFECTDOJO_URL }}
           dd-api-key: ${{ secrets.DEFECTDOJO_API_KEY }}
