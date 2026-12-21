@@ -5,6 +5,7 @@ on:
   schedule:
     # Weekly, randomly staggered by batch.yaml
     - cron: '19 3 * * 1'
+  pull_request: {} # Just for testing pull requests
 
 permissions:
   contents: read # Required for actions/checkout
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Workiva/gha-security-scanner@master
+      - uses: Workiva/gha-security-scanner@splunk-events-poc
         with:
           dd-url: ${{ secrets.DEFECTDOJO_URL }}
           dd-api-key: ${{ secrets.DEFECTDOJO_API_KEY }}
