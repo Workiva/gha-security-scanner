@@ -53,6 +53,10 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: 'Record execution start'
+      id: execution-start
+      shell: bash
+      run: echo "time=$(date +%s%3N)" >> "$GITHUB_OUTPUT"
     - name: 'Set up Node'
       uses: actions/setup-node@v7
       with:
@@ -86,3 +90,22 @@ runs:
         INPUT_DD-CLOSE-OLD-FINDINGS: '${{ inputs.dd-close-old-findings }}'
         INPUT_DD-ON-ERROR: '${{ inputs.dd-on-error }}'
       shell: bash
+    - name: 'Record execution stop'
+      id: execution-stop
+      if: always()
+      shell: bash
+      run: echo "time=$(date +%s%3N)" >> "$GITHUB_OUTPUT"
+    - name: 'Send execution stats to Splunk'
+      if: always()
+      uses: Workiva/gha-utils/analytic-event@v1.2.6
+      with:
+        platform: splunk
+        payload: |
+          {
+            "name": "gha-security-scanner",
+            "message": "gha-security-scanner-splunk-events-poc",
+            "metadata": {
+              "execution_start": ${{ steps.execution-start.outputs.time }},
+              "execution_stop": ${{ steps.execution-stop.outputs.time }}
+            }
+          }
